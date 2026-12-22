@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TradeFlow — Aurora Glassmorphism Trading Journal</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        midnight: '#050816',
+                    },
+                    animation: {
+                        'aurora-1': 'aurora1 14s ease-in-out infinite alternate',
+                        'aurora-2': 'aurora2 18s ease-in-out infinite alternate',
+                        'aurora-3': 'aurora3 16s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        aurora1: {
+                            '0%': { transform: 'translate(0, 0) scale(1)', opacity: '0.35' },
+                            '100%': { transform: 'translate(60px, 40px) scale(1.15)', opacity: '0.55' },
+                        },
+                        aurora2: {
+                            '0%': { transform: 'translate(0, 0) scale(1.1)', opacity: '0.3' },
+                            '100%': { transform: 'translate(-70px, -30px) scale(0.95)', opacity: '0.5' },
+                        },
+                        aurora3: {
+                            '0%': { transform: 'translate(0, 0) scale(1)', opacity: '0.25' },
+                            '100%': { transform: 'translate(40px, -60px) scale(1.2)', opacity: '0.45' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- SheetJS (XLSX) -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+
+    <style>
+        body {
+            background-color: #050816;
+            color: #f1f5f9;
+        }
+        /* Subtle Futuristic Grid Pattern */
+        .cyber-grid {
+            background-size: 48px 48px;
+            background-image:
+                linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(16, 185, 129, 0.04) 1px, transparent 1px);
+            mask-image: radial-gradient(ellipse 80% 70% at 50% 20%, black 40%, transparent 100%);
+            -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 20%, black 40%, transparent 100%);
+        }
+        /* Glassmorphism Card with Subtle Gradient Border */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.52);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .glass-card:hover {
+            border-color: rgba(52, 211, 153, 0.35);
+            box-shadow: 0 24px 60px -20px rgba(16, 185, 129, 0.18), inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+        }
+        .glass-card-static {
+            background: rgba(15, 23, 42, 0.52);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #050816; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(52, 211, 153, 0.45); }
+        /* Date Picker Icon Fix for Dark Mode */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(0.85) hue-rotate(140deg);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="bg-midnight text-slate-100 font-sans antialiased overflow-x-hidden min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- ANIMATED AMBIENT AURORA BACKGROUND -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <!-- Emerald Glow Orb -->
+        <div class="absolute -top-40 -left-32 w-[34rem] h-[34rem] rounded-full bg-emerald-500/20 blur-[130px] animate-aurora-1"></div>
+        <!-- Cyan Glow Orb -->
+        <div class="absolute top-1/4 -right-40 w-[38rem] h-[38rem] rounded-full bg-cyan-500/20 blur-[140px] animate-aurora-2"></div>
+        <!-- Indigo/Violet Glow Orb -->
+        <div class="absolute -bottom-48 left-1/3 w-[36rem] h-[36rem] rounded-full bg-indigo-500/25 blur-[140px] animate-aurora-3"></div>
+        <!-- Grid Overlay -->
+        <div class="absolute inset-0 cyber-grid"></div>
+    </div>
+
+    <!-- TOP COMMAND BAR -->
+    <header class="sticky top-0 z-40 border-b border-white/10 bg-[#050816]/70 backdrop-blur-2xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-4">
+            <!-- Brand + Status Badge -->
+            <div class="flex items-center gap-3.5">
+                <div class="relative group">
+                    <div class="absolute -inset-0.5 rounded-xl bg-gradient-to-tr from-emerald-500 via-cyan-400 to-indigo-500 opacity-70 blur group-hover:opacity-100 transition duration-300"></div>
+                    <div class="relative w-10 h-10 rounded-xl bg-[#050816] flex items-center justify-center text-emerald-400">
+                        <i data-lucide="activity" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="font-extrabold text-xl tracking-tight text-white">
+                            Trade<span class="bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">Flow</span>
+                        </span>
+                        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-[10px] font-mono font-semibold text-emerald-300 tracking-wide">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                            EXCEL DB READY
+                        </span>
+                    </div>
+                    <p class="text-[11px] font-mono text-slate-400 hidden sm:block">Aurora Glassmorphism Trading Terminal</p>
+                </div>
+            </div>
+
+            <!-- Right Command Actions -->
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <!-- Hidden File Input -->
+                <input type="file" id="excel-import-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleImportExcel(event)">
+
+                <button onclick="downloadTemplateExcel()" title="Download Template Excel (.xlsx)"
+                    class="hidden lg:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-all">
+                    <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-cyan-400"></i>
+                    Template
+                </button>
+
+                <button onclick="document.getElementById('excel-import-input').click()"
+                    class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-semibold text-slate-200 bg-white/5 hover:bg-white/10 border border-white/15 hover:border-cyan-400/40 rounded-xl transition-all">
+                    <i data-lucide="upload" class="w-3.5 h-3.5 text-cyan-400"></i>
+                    <span class="hidden sm:inline">Import Excel</span>
+                </button>
+
+                <button onclick="exportToExcel()"
+                    class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-semibold text-slate-200 bg-white/5 hover:bg-white/10 border border-white/15 hover:border-emerald-400/40 rounded-xl transition-all">
+                    <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span class="hidden sm:inline">Export Excel</span>
+                </button>
+
+                <button onclick="openTradeDrawer()"
+                    class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 text-xs font-bold text-[#050816] bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:brightness-110 rounded-xl shadow-[0_0_24px_rgba(16,185,129,0.35)] transition-all">
+                    <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+                    <span>Tambah Trade</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN DASHBOARD CONTENT -->
+    <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+        <!-- 1. KPI HERO STRIP -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- KPI 1: Total Net P/L -->
+            <div class="glass-card rounded-2xl p-5 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl -mr-6 -mt-6 pointer-events-none"></div>
+                <div class="flex items-start justify-between mb-3">
+                    <div>
+                        <span class="text-[11px] font-mono uppercase tracking-widest text-slate-400">Total Net P/L</span>
+                        <p id="stat-net-pnl" class="font-mono font-bold text-2xl sm:text-3xl text-white mt-1 tracking-tight">$0.00</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex items-center justify-center text-emerald-400 shrink-0">
+                        <i data-lucide="wallet" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <p id="stat-net-sub" class="text-[11px] font-mono text-slate-400">Belum ada posisi tercatat</p>
+            </div>
+
+            <!-- KPI 2: Win Rate % with Progress Ring -->
+            <div class="glass-card rounded-2xl p-5 relative overflow-hidden flex items-center justify-between gap-3">
+                <div class="absolute top-0 right-0 w-24 h-24 bg-cyan-500/10 rounded-full blur-2xl -mr-6 -mt-6 pointer-events-none"></div>
+                <div>
+                    <span class="text-[11px] font-mono uppercase tracking-widest text-slate-400">Win Rate</span>
+                    <p id="stat-winrate" class="font-mono font-bold text-2xl sm:text-3xl text-white mt-1 tracking-tight">0.0%</p>
+                    <p id="stat-winloss-sub" class="text-[11px] font-mono text-slate-400 mt-2">0W / 0L / 0BE</p>
+                </div>
+                <!-- SVG Progress Ring -->
+                <div class="relative w-16 h-16 shrink-0">
+                    <svg class="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
+                        <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(148,163,184,0.15)" stroke-width="6"></circle>
+                        <circle id="winrate-ring" cx="32" cy="32" r="26" fill="none" stroke="url(#auroraRing)" stroke-width="6"
+                            stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" class="transition-all duration-700 ease-out"></circle>
+                        <defs>
+                            <linearGradient id="auroraRing" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#10b981"/>
+                                <stop offset="100%" stop-color="#22d3ee"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div class="absolute inset-0 flex items-center justify-center text-cyan-400">
+                        <i data-lucide="target" class="w-5 h-5"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI 3: Total Trades -->
+            <div class="glass-card rounded-2xl p-5 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-24 h-24 bg-indigo-500/15 rounded-full blur-2xl -mr-6 -mt-6 pointer-events-none"></div>
+                <div class="flex items-start justify-between mb-3">
+                    <div>
+                        <span class="text-[11px] font-mono uppercase tracking-widest text-slate-400">Total Trades</span>
+                        <p id="stat-total-trades" class="font-mono font-bold text-2xl sm:text-3xl text-white mt-1 tracking-tight">0</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-400/25 flex items-center justify-center text-indigo-400 shrink-0">
+                        <i data-lucide="layers" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <p id="stat-lots" class="text-[11px] font-mono text-slate-400">Total Volume: 0.00 Lot</p>
+            </div>
+
+            <!-- KPI 4: Profit Factor -->
+            <div class="glass-card rounded-2xl p-5 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-24 h-24 bg-teal-500/10 rounded-full blur-2xl -mr-6 -mt-6 pointer-events-none"></div>
+                <div class="flex items-start justify-between mb-3">
+                    <div>
+                        <span class="text-[11px] font-mono uppercase tracking-widest text-slate-400">Profit Factor</span>
+                        <p id="stat-pf" class="font-mono font-bold text-2xl sm:text-3xl text-white mt-1 tracking-tight">0.00</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-teal-500/15 border border-teal-400/25 flex items-center justify-center text-teal-400 shrink-0">
+                        <i data-lucide="trending-up" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <p id="stat-avg-pnl" class="text-[11px] font-mono text-slate-400">Avg P/L: $0.00</p>
+            </div>
+        </section>
+
+        <!-- 2. INTERACTIVE EQUITY CURVE CHART -->
+        <section class="glass-card-static rounded-2xl p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div>
+                    <h2 class="font-bold text-base sm:text-lg text-white flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400"></span>
+                        Equity Curve Performance
+                    </h2>
+                    <p class="text-xs font-mono text-slate-400 mt-0.5">Kurva kumulatif Profit/Loss ($) secara real-time</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="chart-badge" class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-mono text-slate-300">
+                        0 titik data
+                    </span>
+                    <button onclick="downloadTemplateExcel()" class="lg:hidden px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/25 text-[11px] font-mono text-cyan-300 hover:bg-cyan-500/20 transition-all">
+                        Template .xlsx
+                    </button>
+                </div>
+            </div>
+
+            <div class="relative h-[280px] sm:h-[320px] w-full flex items-center justify-center">
+                <canvas id="equityChart" class="w-full h-full"></canvas>
+
+                <!-- Sleek Empty State Overlay -->
+                <div id="chart-empty-state" class="absolute inset-0 flex flex-col items-center justify-center text-center p-6 rounded-2xl bg-[#050816]/55 border border-dashed border-white/15 backdrop-blur-sm">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500/15 to-cyan-500/15 border border-emerald-400/25 flex items-center justify-center text-emerald-400 mb-3 shadow-[0_0_30px_rgba(16,185,129,0.2)]">
+                        <i data-lucide="line-chart" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="text-sm sm:text-base font-bold text-white">Equity Curve Siap Meluncur</h3>
+                    <p class="text-xs text-slate-400 mt-1 max-w-sm">
+                        Grafik neon emerald/cyan akan langsung tergambar otomatis begitu kamu menambahkan trade pertama atau meng-import database Excel.
+                    </p>
+                    <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+                        <button onclick="openTradeDrawer()" class="px-4 py-2 text-xs font-bold text-[#050816] bg-gradient-to-r from-emerald-400 to-cyan-400 rounded-xl shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:brightness-110 transition-all">
+                            + Tambah Trade Pertama
+                        </button>
+                        <button onclick="document.getElementById('excel-import-input').click()" class="px-4 py-2 text-xs font-semibold text-slate-200 bg-white/5 hover:bg-white/10 border border-white/15 rounded-xl transition-all">
+                            Import Excel (.xlsx)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. INTERACTIVE TRADING JOURNAL TABLE -->
+        <section class="glass-card-static rounded-2xl overflow-hidden">
+            <!-- Toolbar -->
+            <div class="p-4 sm:p-5 border-b border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-bold text-base sm:text-lg text-white flex items-center gap-2">
+                        <i data-lucide="database" class="w-4 h-4 text-cyan-400"></i>
+                        Jurnal Trading
+                    </h2>
+                    <p id="table-count-label" class="text-xs font-mono text-slate-400 mt-0.5">Menampilkan 0 trade</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Search Input -->
+                    <div class="relative flex-1 sm:flex-initial min-w-[200px]">
+                        <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="filter-search" oninput="renderTable()" placeholder="Cari pair / catatan..."
+                            class="w-full pl-9 pr-3 py-2 text-xs font-mono rounded-xl bg-[#050816]/70 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400/60 focus:ring-1 focus:ring-emerald-400/40">
+                    </div>
+
+                    <!-- Filter Pills -->
+                    <div class="flex items-center gap-1 p-1 rounded-xl bg-[#050816]/70 border border-white/10" id="filter-pills">
+                        <button type="button" onclick="setFilter('ALL')" data-filter="ALL" class="filter-pill px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 transition-all">ALL</button>
+                        <button type="button" onclick="setFilter('BUY')" data-filter="BUY" class="filter-pill px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold text-slate-400 hover:text-white border border-transparent transition-all">BUY</button>
+                        <button type="button" onclick="setFilter('SELL')" data-filter="SELL" class="filter-pill px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold text-slate-400 hover:text-white border border-transparent transition-all">SELL</button>
+                        <button type="button" onclick="setFilter('WIN')" data-filter="WIN" class="filter-pill px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold text-slate-400 hover:text-white border border-transparent transition-all">WIN</button>
+                        <button type="button" onclick="setFilter('LOSS')" data-filter="LOSS" class="filter-pill px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold text-slate-400 hover:text-white border border-transparent transition-all">LOSS</button>
+                    </div>
+
+                    <!-- Clear All -->
+                    <button onclick="openResetModal()"
+                        class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 rounded-xl transition-all">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Clear All</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Table Wrapper -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="text-[11px] font-mono uppercase tracking-wider text-slate-400 bg-white/[0.03] border-b border-white/10">
+                            <th class="px-4 py-3.5 font-medium">Date</th>
+                            <th class="px-4 py-3.5 font-medium">Pair</th>
+                            <th class="px-4 py-3.5 font-medium">Action</th>
+                            <th class="px-4 py-3.5 font-medium">Lot</th>
+                            <th class="px-4 py-3.5 font-medium">Entry</th>
+                            <th class="px-4 py-3.5 font-medium">Exit</th>
+                            <th class="px-4 py-3.5 font-medium text-right">P/L ($)</th>
+                            <th class="px-4 py-3.5 font-medium">Notes</th>
+                            <th class="px-4 py-3.5 font-medium text-center">Hapus</th>
+                        </tr>
+                    </thead>
+                    <tbody id="trades-tbody" class="divide-y divide-white/5 text-xs font-mono">
+                        <!-- Rendered dynamically -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Empty State for Table -->
+            <div id="table-empty-state" class="py-16 px-4 text-center">
+                <div class="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 mx-auto mb-3">
+                    <i data-lucide="inbox" class="w-7 h-7"></i>
+                </div>
+                <p class="text-sm font-bold text-white">Jurnal Masih Kosong</p>
+                <p class="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
+                    Mulai catat perjalanan trading kamu dengan menambahkan trade pertama atau meng-import file database Excel.
+                </p>
+                <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                    <button onclick="openTradeDrawer()" class="px-4 py-2 text-xs font-bold text-[#050816] bg-gradient-to-r from-emerald-400 to-cyan-400 rounded-xl shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:brightness-110 transition-all inline-flex items-center gap-1.5">
+                        <i data-lucide="plus" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+                        Tambah Trade Pertama
+                    </button>
+                    <button onclick="document.getElementById('excel-import-input').click()" class="px-4 py-2 text-xs font-semibold text-slate-200 bg-white/5 hover:bg-white/10 border border-white/15 rounded-xl transition-all inline-flex items-center gap-1.5">
+                        <i data-lucide="upload" class="w-3.5 h-3.5 text-cyan-400"></i>
+                        Import Excel
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="relative z-10 border-t border-white/10 bg-[#050816]/60 backdrop-blur-xl mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
+            <span>TradeFlow &copy; 2026 — Aurora Glassmorphism Fintech Journal</span>
+            <span>Template Header: <span class="text-emerald-300">Date, Pair, Action, Lot, Entry, Exit, P/L, Notes</span></span>
+        </div>
+    </footer>
+
+    <!-- SLIDE-OVER DRAWER / MODAL: TAMBAH TRADE -->
+    <div id="trade-drawer" class="fixed inset-0 z-50 hidden">
+        <!-- Backdrop -->
+        <div onclick="closeTradeDrawer()" class="absolute inset-0 bg-black/70 backdrop-blur-sm transition-opacity"></div>
+
+        <!-- Drawer Panel -->
+        <div class="absolute inset-y-0 right-0 max-w-md w-full bg-[#090f24]/95 backdrop-blur-2xl border-l border-white/15 shadow-2xl flex flex-col">
+            <!-- Header -->
+            <div class="px-6 py-5 border-b border-white/10 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-lg text-white flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="w-5 h-5 text-emerald-400"></i>
+                        Catat Trade Baru
+                    </h3>
+                    <p class="text-[11px] font-mono text-slate-400 mt-0.5">Otomatis tersimpan ke LocalStorage &amp; siap Export Excel</p>
+                </div>
+                <button onclick="closeTradeDrawer()" class="p-2 text-slate-400 hover:text-white bg-white/5 hover:bg-white/10 rounded-xl transition-all">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Form Body -->
+            <form id="trade-form" onsubmit="handleAddTrade(event)" class="flex-1 overflow-y-auto p-6 space-y-4">
+                <div>
+                    <label class="block text-[11px] font-mono text-slate-300 mb-1.5">Tanggal *</label>
+                    <input type="date" id="input-date" required
+                        class="w-full px-3.5 py-2.5 text-xs font-mono rounded-xl bg-[#050816]/80 border border-white/15 text-white focus:outline-none focus:border-emerald-400/70 focus:ring-1 focus:ring-emerald-400/40">
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-mono text-slate-300 mb-1.5">Pair / Simbol *</label>
+                    <input type="text" id="input-pair" list="pair-suggestions" required placeholder="Contoh: XAUUSD"
+                        class="w-full px-3.5 py-2.5 text-xs font-mono uppercase rounded-xl bg-[#050816]/80 border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400/70 focus:ring-1 focus:ring-emerald-400/40">
+                    <datalist id="pair-suggestions">
+                        <option value="XAUUSD"></option>
+                        <option value="EURUSD"></option>
+                        <option value="GBPUSD"></option>
+                        <option value="USDJPY"></option>
+                        <option value="BTCUSD"></option>
+                        <option value="ETHUSD"></option>
+                        <option value="NAS100"></option>
+                    </datalist>
+                </div>
+
+                <!-- BUY / SELL Toggle Buttons -->
+                <div>
+                    <label class="block text-[11px] font-mono text-slate-300 mb-1.5">Action *</label>
+                    <input type="hidden" id="input-action" value="BUY">
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" id="btn-action-buy" onclick="setAction('BUY')"
+                            class="py-2.5 rounded-xl font-mono font-bold text-xs border transition-all flex items-center justify-center gap-1.5 bg-emerald-500/20 border-emerald-400 text-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.2)]">
+                            <i data-lucide="arrow-up-right" class="w-4 h-4"></i> BUY (LONG)
+                        </button>
+                        <button type="button" id="btn-action-sell" onclick="setAction('SELL')"
+                            class="py-2.5 rounded-xl font-mono font-bold text-xs border transition-all flex items-center justify-center gap-1.5 bg-white/5 border-white/10 text-slate-400 hover:text-white">
+                            <i data-lucide="arrow-down-right" class="w-4 h-4"></i> SELL (SHORT)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-mono text-slate-300 mb-1.5">Lot Size *</label>
+                        <input type="number" step="0.01" min="0.01" id="input-lot" required placeholder="0.10"
+                            class="w-full px-3.5 py-2.5 text-xs font-mono rounded-xl bg-[#050816]/80 border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400/70">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-mono text-slate-300 mb-1.5">P/L ($) *</label>
+                        <input type="number" step="0.01" id="input-pnl" required placeholder="125 / -45"
+                            class="w-full px-3.5 py-2.5 text-xs font-mono rounded-xl bg-[#050816]/80 border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400/70">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-mono text-slate-300 mb-1.5">Entry Price</label>
+                        <input type="number" step="any" id="input-entry" placeholder="Opsional"
+                            class="w-full px-3.5 py-2.5 text-xs font-mono rounded-xl bg-[#050816]/80 border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400/70">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-mono text-slate-300 mb-1.5">Exit Price</label>
+                        <input type="number" step="any" id="input-exit" placeholder="Opsional"
+                            class="w-full px-3.5 py-2.5 text-xs font-mono rounded-xl bg-[#050816]/80 border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400/70">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-mono text-slate-300 mb-1.5">Notes / Evaluasi</label>
+                    <textarea id="input-notes" rows="3" placeholder="Tulis alasan entry, setup, atau emosi saat trading..."
+                        class="w-full px-3.5 py-2.5 text-xs rounded-xl bg-[#050816]/80 border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400/70 resize-none"></textarea>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit"
+                        class="w-full py-3 rounded-xl font-bold text-sm text-[#050816] bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:brightness-110 shadow-[0_0_25px_rgba(16,185,129,0.35)] transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        Simpan ke Jurnal
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- RESET CONFIRMATION MODAL (No native confirm()) -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-sm rounded-2xl glass-card-static p-6 border border-rose-500/30">
+            <div class="w-11 h-11 rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-400 flex items-center justify-center mb-4">
+                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-bold text-lg text-white">Clear All Trades?</h3>
+            <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+                Seluruh catatan di jurnal akan dihapus permanen. Pastikan kamu sudah klik <span class="text-emerald-400 font-semibold">Export Excel</span> jika ingin menyimpan backup.
+            </p>
+            <div class="flex items-center gap-2.5 mt-6">
+                <button onclick="closeResetModal()" class="flex-1 py-2.5 text-xs font-semibold text-slate-200 bg-white/10 hover:bg-white/15 rounded-xl transition-all">
+                    Batal
+                </button>
+                <button onclick="confirmResetData()" class="flex-1 py-2.5 text-xs font-bold text-white bg-rose-600 hover:bg-rose-500 rounded-xl shadow-[0_0_20px_rgba(225,29,72,0.35)] transition-all">
+                    Ya, Hapus Semua
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST CONTAINER (No native alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- APPLICATION SCRIPT -->
+    <script>
+        const STORAGE_KEY = 'tradeflow_aurora_excel_v1';
+        let trades = [];
+        let activeFilter = 'ALL';
+        let equityChart = null;
+
+        // Boot App
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            document.getElementById('input-date').valueAsDate = new Date();
+            loadFromStorage();
+            initChart();
+            refreshUI();
+        });
+
+        // Toast Helper
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-[#090f24]/95 border-emerald-400/50 text-emerald-300 shadow-[0_0_25px_rgba(16,185,129,0.2)]',
+                error: 'bg-[#090f24]/95 border-rose-400/50 text-rose-300 shadow-[0_0_25px_rgba(244,63,94,0.2)]',
+                info: 'bg-[#090f24]/95 border-cyan-400/50 text-cyan-300 shadow-[0_0_25px_rgba(34,211,238,0.2)]'
+            };
+            toast.className = `pointer-events-auto backdrop-blur-xl px-4 py-3 rounded-xl border text-xs font-mono flex items-center gap-2 transition-all duration-300 translate-y-3 opacity-0 ${styles[type] || styles.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => toast.classList.remove('translate-y-3', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-3');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // LocalStorage Functions
+        function loadFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                trades = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(trades)) trades = [];
+            } catch {
+                trades = [];
+            }
+        }
+
+        function saveToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(trades));
+            } catch {
+                showToast('Gagal menyimpan ke LocalStorage.', 'error');
+            }
+        }
+
+        // Drawer Controls
+        function openTradeDrawer() {
+            document.getElementById('trade-drawer').classList.remove('hidden');
+            setTimeout(() => document.getElementById('input-pair').focus(), 100);
+        }
+        function closeTradeDrawer() {
+            document.getElementById('trade-drawer').classList.add('hidden');
+        }
+
+        // Action Toggle (BUY/SELL)
+        function setAction(action) {
+            document.getElementById('input-action').value = action;
+            const buyBtn = document.getElementById('btn-action-buy');
+            const sellBtn = document.getElementById('btn-action-sell');
+            if (action === 'BUY') {
+                buyBtn.className = 'py-2.5 rounded-xl font-mono font-bold text-xs border transition-all flex items-center justify-center gap-1.5 bg-emerald-500/20 border-emerald-400 text-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.2)]';
+                sellBtn.className = 'py-2.5 rounded-xl font-mono font-bold text-xs border transition-all flex items-center justify-center gap-1.5 bg-white/5 border-white/10 text-slate-400 hover:text-white';
+            } else {
+                sellBtn.className = 'py-2.5 rounded-xl font-mono font-bold text-xs border transition-all flex items-center justify-center gap-1.5 bg-rose-500/20 border-rose-400 text-rose-300 shadow-[0_0_20px_rgba(244,63,94,0.2)]';
+                buyBtn.className = 'py-2.5 rounded-xl font-mono font-bold text-xs border transition-all flex items-center justify-center gap-1.5 bg-white/5 border-white/10 text-slate-400 hover:text-white';
+            }
+        }
+
+        // Filter Pills
+        function setFilter(filter) {
+            activeFilter = filter;
+            document.querySelectorAll('.filter-pill').forEach(btn => {
+                if (btn.dataset.filter === filter) {
+                    btn.className = 'filter-pill px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 transition-all';
+                } else {
+                    btn.className = 'filter-pill px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold text-slate-400 hover:text-white border border-transparent transition-all';
+                }
+            });
+            renderTable();
+        }
+
+        // Refresh UI
+        function refreshUI() {
+            trades.sort((a, b) => new Date(a.date) - new Date(b.date) || a.id - b.id);
+            updateStats();
+            updateChart();
+            renderTable();
+            lucide.createIcons();
+        }
+
+        function formatUSD(num) {
+            const sign = num > 0 ? '+' : num < 0 ? '-' : '';
+            return `${sign}$${Math.abs(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+
+        function updateStats() {
+            const total = trades.length;
+            let netPnl = 0, grossProfit = 0, grossLoss = 0, wins = 0, losses = 0, be = 0, totalLots = 0;
+
+            trades.forEach(t => {
+                const pnl = Number(t.pnl) || 0;
+                netPnl += pnl;
+                totalLots += Number(t.lot) || 0;
+                if (pnl > 0) { wins++; grossProfit += pnl; }
+                else if (pnl < 0) { losses++; grossLoss += Math.abs(pnl); }
+                else { be++; }
+            });
+
+            const winRate = total > 0 ? (wins / total) * 100 : 0;
+            const profitFactor = grossLoss > 0 ? (grossProfit / grossLoss) : (grossProfit > 0 ? 99.99 : 0);
+            const avgPnl = total > 0 ? netPnl / total : 0;
+
+            const netEl = document.getElementById('stat-net-pnl');
+            netEl.textContent = total === 0 ? '$0.00' : formatUSD(netPnl);
+            netEl.className = `font-mono font-bold text-2xl sm:text-3xl mt-1 tracking-tight ${netPnl > 0 ? 'text-emerald-400' : netPnl < 0 ? 'text-rose-400' : 'text-white'}`;
+
+            document.getElementById('stat-net-sub').textContent = total === 0
+                ? 'Belum ada posisi tercatat'
+                : `Profit: $${grossProfit.toFixed(2)} • Loss: -$${grossLoss.toFixed(2)}`;
+
+            document.getElementById('stat-winrate').textContent = `${winRate.toFixed(1)}%`;
+            document.getElementById('stat-winloss-sub').textContent = `${wins}W / ${losses}L / ${be}BE`;
+
+            // Update SVG Progress Ring (Circumference = 2 * pi * 26 = 163.36)
+            const circumference = 163.36;
+            const offset = circumference - (winRate / 100) * circumference;
+            document.getElementById('winrate-ring').style.strokeDashoffset = offset;
+
+            document.getElementById('stat-total-trades').textContent = total;
+            document.getElementById('stat-lots').textContent = `Total Volume: ${totalLots.toFixed(2)} Lot`;
+
+            document.getElementById('stat-pf').textContent = profitFactor.toFixed(2);
+            document.getElementById('stat-avg-pnl').textContent = `Avg P/L: ${total === 0 ? '$0.00' : formatUSD(avgPnl)}`;
+        }
+
+        // Chart.js Initialization
+        function initChart() {
+            const ctx = document.getElementById('equityChart').getContext('2d');
+            equityChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Start'],
+                    datasets: [{
+                        label: 'Equity ($)',
+                        data: [0],
+                        borderColor: '#10b981',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.38,
+                        pointRadius: 4,
+                        pointHoverRadius: 7,
+                        pointBackgroundColor: '#22d3ee',
+                        pointBorderColor: '#050816',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(9, 15, 36, 0.9)',
+                            borderColor: 'rgba(52, 211, 153, 0.4)',
+                            borderWidth: 1,
+                            titleFont: { family: 'JetBrains Mono', size: 11 },
+                            bodyFont: { family: 'JetBrains Mono', size: 13, weight: 'bold' },
+                            padding: 12,
+                            callbacks: { label: (c) => `Equity: ${formatUSD(c.parsed.y)}` }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(148, 163, 184, 0.08)' },
+                            ticks: { color: '#94a3b8', font: { family: 'JetBrains Mono', size: 10 } }
+                        },
+                        y: {
+                            grid: { color: 'rgba(148, 163, 184, 0.08)' },
+                            ticks: {
+                                color: '#94a3b8',
+                                font: { family: 'JetBrains Mono', size: 10 },
+                                callback: (v) => '$' + v
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateChart() {
+            const emptyOverlay = document.getElementById('chart-empty-state');
+            const badge = document.getElementById('chart-badge');
+
+            if (trades.length === 0) {
+                emptyOverlay.classList.remove('hidden');
+                badge.textContent = '0 titik data';
+                equityChart.data.labels = ['Start'];
+                equityChart.data.datasets[0].data = [0];
+                equityChart.update();
+                return;
+            }
+
+            emptyOverlay.classList.add('hidden');
+            badge.textContent = `${trades.length} trade tercatat`;
+
+            const labels = ['Start'];
+            const points = [0];
+            let running = 0;
+
+            trades.forEach((t, idx) => {
+                running += Number(t.pnl) || 0;
+                labels.push(`#${idx + 1} ${t.pair}`);
+                points.push(Number(running.toFixed(2)));
+            });
+
+            const ctx = document.getElementById('equityChart').getContext('2d');
+            const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+
+            if (running >= 0) {
+                gradient.addColorStop(0, 'rgba(16, 185, 129, 0.35)');
+                gradient.addColorStop(0.5, 'rgba(34, 211, 238, 0.12)');
+                gradient.addColorStop(1, 'rgba(5, 8, 22, 0.0)');
+                equityChart.data.datasets[0].borderColor = '#10b981';
+                equityChart.data.datasets[0].pointBackgroundColor = '#22d3ee';
+            } else {
+                gradient.addColorStop(0, 'rgba(244, 63, 94, 0.32)');
+                gradient.addColorStop(1, 'rgba(5, 8, 22, 0.0)');
+                equityChart.data.datasets[0].borderColor = '#f43f5e';
+                equityChart.data.datasets[0].pointBackgroundColor = '#fb7185';
+            }
+
+            equityChart.data.datasets[0].backgroundColor = gradient;
+            equityChart.data.labels = labels;
+            equityChart.data.datasets[0].data = points;
+            equityChart.update();
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('trades-tbody');
+            const emptyState = document.getElementById('table-empty-state');
+            const query = document.getElementById('filter-search').value.trim().toLowerCase();
+
+            const filtered = trades.filter(t => {
+                const pnl = Number(t.pnl) || 0;
+                const matchFilter =
+                    activeFilter === 'ALL' ||
+                    (activeFilter === 'BUY' && t.action === 'BUY') ||
+                    (activeFilter === 'SELL' && t.action === 'SELL') ||
+                    (activeFilter === 'WIN' && pnl > 0) ||
+                    (activeFilter === 'LOSS' && pnl < 0);
+
+                const matchQuery = !query ||
+                    (t.pair || '').toLowerCase().includes(query) ||
+                    (t.notes || '').toLowerCase().includes(query) ||
+                    (t.date || '').toLowerCase().includes(query);
+
+                return matchFilter && matchQuery;
+            });
+
+            document.getElementById('table-count-label').textContent = `Menampilkan ${filtered.length} dari ${trades.length} trade`;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            const displayList = [...filtered].reverse();
+
+            tbody.innerHTML = displayList.map(t => {
+                const pnlNum = Number(t.pnl) || 0;
+                const pnlClass = pnlNum > 0 ? 'text-emerald-400' : pnlNum < 0 ? 'text-rose-400' : 'text-slate-300';
+                const badgeClass = t.action === 'BUY'
+                    ? 'bg-cyan-500/15 text-cyan-300 border-cyan-400/30'
+                    : 'bg-rose-500/15 text-rose-300 border-rose-400/30';
+
+                return `
+                    <tr class="hover:bg-white/[0.04] transition-colors">
+                        <td class="px-4 py-3.5 text-slate-300 whitespace-nowrap">${escapeHtml(t.date)}</td>
+                        <td class="px-4 py-3.5 font-bold text-white whitespace-nowrap">${escapeHtml(t.pair)}</td>
+                        <td class="px-4 py-3.5 whitespace-nowrap">
+                            <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-bold ${badgeClass}">${escapeHtml(t.action)}</span>
+                        </td>
+                        <td class="px-4 py-3.5 text-slate-300 whitespace-nowrap">${Number(t.lot).toFixed(2)}</td>
+                        <td class="px-4 py-3.5 text-slate-400 whitespace-nowrap">${t.entry !== '' && t.entry !== null ? escapeHtml(String(t.entry)) : '-'}</td>
+                        <td class="px-4 py-3.5 text-slate-400 whitespace-nowrap">${t.exit !== '' && t.exit !== null ? escapeHtml(String(t.exit)) : '-'}</td>
+                        <td class="px-4 py-3.5 text-right font-bold whitespace-nowrap ${pnlClass}">${formatUSD(pnlNum)}</td>
+                        <td class="px-4 py-3.5 text-slate-300 font-sans max-w-[220px] truncate" title="${escapeHtml(t.notes || '')}">${escapeHtml(t.notes || '-')}</td>
+                        <td class="px-4 py-3.5 text-center whitespace-nowrap">
+                            <button onclick="deleteTrade(${t.id})" title="Hapus trade"
+                                class="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-rose-500/15 rounded-lg transition-colors">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // Add Trade Handler
+        function handleAddTrade(e) {
+            e.preventDefault();
+            const date = document.getElementById('input-date').value;
+            const pair = document.getElementById('input-pair').value.trim().toUpperCase();
+            const action = document.getElementById('input-action').value;
+            const lot = parseFloat(document.getElementById('input-lot').value);
+            const entry = document.getElementById('input-entry').value.trim();
+            const exit = document.getElementById('input-exit').value.trim();
+            const pnl = parseFloat(document.getElementById('input-pnl').value);
+            const notes = document.getElementById('input-notes').value.trim();
+
+            if (!date || !pair || isNaN(lot) || isNaN(pnl)) {
+                showToast('Mohon lengkapi kolom wajib dengan benar.', 'error');
+                return;
+            }
+
+            trades.push({
+                id: Date.now(),
+                date,
+                pair,
+                action,
+                lot,
+                entry: entry === '' ? '' : parseFloat(entry),
+                exit: exit === '' ? '' : parseFloat(exit),
+                pnl,
+                notes
+            });
+
+            saveToStorage();
+            refreshUI();
+            closeTradeDrawer();
+
+            // Reset fields
+            document.getElementById('input-pair').value = '';
+            document.getElementById('input-lot').value = '';
+            document.getElementById('input-entry').value = '';
+            document.getElementById('input-exit').value = '';
+            document.getElementById('input-pnl').value = '';
+            document.getElementById('input-notes').value = '';
+
+            showToast(`Trade ${pair} (${formatUSD(pnl)}) berhasil ditambahkan!`, 'success');
+        }
+
+        function deleteTrade(id) {
+            trades = trades.filter(t => t.id !== id);
+            saveToStorage();
+            refreshUI();
+            showToast('Trade dihapus dari jurnal.', 'info');
+        }
+
+        // Reset Modal
+        function openResetModal() {
+            if (trades.length === 0) {
+                showToast('Jurnal sudah kosong.', 'info');
+                return;
+            }
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        function confirmResetData() {
+            trades = [];
+            saveToStorage();
+            refreshUI();
+            closeResetModal();
+            showToast('Semua data jurnal berhasil dihapus.', 'info');
+        }
+
+        // ==========================================
+        // SHEETJS EXCEL DATABASE INTEGRATION
+        // ==========================================
+
+        function exportToExcel() {
+            if (trades.length === 0) {
+                showToast('Belum ada trade untuk di-export. Gunakan tombol Template jika butuh file kosong.', 'info');
+                return;
+            }
+            try {
+                const rows = trades.map(t => ({
+                    Date: t.date,
+                    Pair: t.pair,
+                    Action: t.action,
+                    Lot: Number(t.lot),
+                    Entry: t.entry === '' ? '' : Number(t.entry),
+                    Exit: t.exit === '' ? '' : Number(t.exit),
+                    'P/L': Number(t.pnl),
+                    Notes: t.notes || ''
+                }));
+
+                const ws = XLSX.utils.json_to_sheet(rows);
+                ws['!cols'] = [{ wch: 13 }, { wch: 11 }, { wch: 9 }, { wch: 8 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 32 }];
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'TradeFlow Journal');
+                XLSX.writeFile(wb, 'TradeFlow_Journal.xlsx');
+                showToast('Berhasil export ke TradeFlow_Journal.xlsx!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal melakukan export Excel.', 'error');
+            }
+        }
+
+        function downloadTemplateExcel() {
+            try {
+                const header = [['Date', 'Pair', 'Action', 'Lot', 'Entry', 'Exit', 'P/L', 'Notes']];
+                const ws = XLSX.utils.aoa_to_sheet(header);
+                ws['!cols'] = [{ wch: 13 }, { wch: 11 }, { wch: 9 }, { wch: 8 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 32 }];
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'TradeFlow Journal');
+                XLSX.writeFile(wb, 'TradeFlow_Template.xlsx');
+                showToast('Template Excel kosong berhasil diunduh!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal mengunduh template.', 'error');
+            }
+        }
+
+        function handleImportExcel(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const wb = XLSX.read(data, { type: 'array' });
+                    const ws = wb.Sheets[wb.SheetNames[0]];
+                    const json = XLSX.utils.sheet_to_json(ws, { defval: '' });
+
+                    if (!json || json.length === 0) {
+                        showToast('File Excel kosong atau tidak valid.', 'error');
+                        return;
+                    }
+
+                    let count = 0;
+                    const baseId = Date.now();
+
+                    json.forEach((row, idx) => {
+                        const getVal = (keys) => {
+                            for (const k of Object.keys(row)) {
+                                if (keys.includes(k.trim().toLowerCase())) return row[k];
+                            }
+                            return '';
+                        };
+
+                        const rawDate = getVal(['date', 'tanggal']);
+                        const pair = String(getVal(['pair', 'symbol', 'simbol'])).trim().toUpperCase();
+                        const rawAction = String(getVal(['action', 'tipe', 'type', 'side'])).trim().toUpperCase();
+                        const lot = parseFloat(getVal(['lot', 'lot size', 'volume'])) || 0.01;
+                        const entry = getVal(['entry', 'entry price', 'open']);
+                        const exit = getVal(['exit', 'exit price', 'close']);
+                        const pnl = parseFloat(getVal(['p/l', 'pnl', 'profit', 'net pnl', 'profit/loss']));
+                        const notes = String(getVal(['notes', 'catatan', 'setup']) || '').trim();
+
+                        if (!pair || isNaN(pnl)) return;
+
+                        let dateStr = '';
+                        if (typeof rawDate === 'number') {
+                            const dt = XLSX.SSF.parse_date_code(rawDate);
+                            if (dt) dateStr = `${dt.y}-${String(dt.m).padStart(2, '0')}-${String(dt.d).padStart(2, '0')}`;
+                        } else {
+                            dateStr = String(rawDate).trim() || new Date().toISOString().split('T')[0];
+                        }
+
+                        const action = (rawAction === 'SELL' || rawAction === 'SHORT') ? 'SELL' : 'BUY';
+
+                        trades.push({
+                            id: baseId + idx,
+                            date: dateStr,
+                            pair,
+                            action,
+                            lot,
+                            entry: entry === '' ? '' : Number(entry),
+                            exit: exit === '' ? '' : Number(exit),
+                            pnl,
+                            notes
+                        });
+                        count++;
+                    });
+
+                    if (count === 0) {
+                        showToast('Tidak ada baris valid (pastikan ada kolom Pair & P/L).', 'error');
+                    } else {
+                        saveToStorage();
+                        refreshUI();
+                        showToast(`Berhasil import ${count} trade dari Excel!`, 'success');
+                    }
+                } catch (err) {
+                    console.error(err);
+                    showToast('Gagal membaca file Excel/CSV.', 'error');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+    </script>
+</body>
+</html>
